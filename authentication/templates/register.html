@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{%load static%}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow">
+        <div class="card-header text-center">
+          <h3 class="mb-0">Register</h3>
+        </div>
+        <div class="card-body">
+          <form action="{% url 'register' %}" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="email" class="form-label">Email</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-control"
+                placeholder="Enter your email"
+                value="{{ request.POST.email }}"
+                required
+              />
+              {% if errors.email %}
+              <div class="text-danger">{{ errors.email }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                class="form-control"
+                placeholder="Choose a username"
+                value="{{ request.POST.username }}"
+                required
+              />
+              {% if errors.username %}
+              <div class="text-danger">{{ errors.username }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="phone_number" class="form-label">Phone Number</label>
+              <input
+                type="text"
+                id="phone_number"
+                name="phone_number"
+                class="form-control"
+                placeholder="Enter your phone number"
+                value="{{ request.POST.phone_number }}"
+                required
+              />
+              {% if errors.phone_number %}
+              <div class="text-danger">{{ errors.phone_number }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Role</label><br />
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="owner"
+                  name="role"
+                  value="owner"
+                  class="form-check-input"
+                  {% if request.POST.role == "owner" %} checked {% endif %}
+                />
+                <label for="owner" class="form-check-label">Owner</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="worker"
+                  name="role"
+                  value="worker"
+                  class="form-check-input"
+                  {% if request.POST.role == "worker" %} checked {% endif %}
+                />
+                <label for="worker" class="form-check-label">Worker</label>
+              </div>
+              {% if errors.role %}
+              <div class="text-danger">{{ errors.role }}</div>
+              {% endif %}
+            </div>
+
+            <div id="pharmacy_selection" class="mb-3" style="display:none;">
+              <label for="pharmacy_id" class="form-label d-flex justify-content-between align-items-center">
+                  <span>Select Pharmacy</span>
+                  <span class="pharmacy-count"></span>
+              </label>
+              <select id="pharmacy_id" name="pharmacy_id" class="form-select" data-placeholder="Search for a pharmacy...">
+                  <option value="">Select a pharmacy</option>
+                  {% for pharmacy in pharmacies %}
+                  <option value="{{pharmacy.id}}" 
+                          data-address="{{pharmacy.pharmacy_address}}"
+                          {% if request.POST.pharmacy_id == pharmacy.id %} selected {% endif %}>
+                      {{ pharmacy.pharmacy_name }}
+                  </option>
+                  {% endfor %}
+              </select>
+              <div class="form-text mt-1">
+                  <i class="fas fa-info-circle"></i> 
+                  Start typing to search for pharmacies by name or location
+              </div>
+              {% if errors.pharmacy_name %}
+              <div class="text-danger">{{ errors.pharmacy_name }}</div>
+              {% endif %}
+          </div>
+
+            <div id="pharmacy_details" class="mb-3" style="display:none;">
+              <label for="pharmacy_name_owner" class="form-label">Pharmacy Name</label>
+              <input
+                type="text"
+                id="pharmacy_name_owner"
+                name="pharmacy_name"
+                class="form-control"
+                placeholder="Enter pharmacy name"
+                value="{{ request.POST.pharmacy_name}}"
+              />
+              {% if errors.pharmacy_name_owner %}
+              <div class="text-danger">{{ errors.pharmacy_name_owner }}</div>
+              {% endif %}
+              
+              <label for="pharmacy_address" class="form-label">Pharmacy Address</label>
+              <input
+                type="text"
+                id="pharmacy_address"
+                name="pharmacy_address"
+                class="form-control"
+                placeholder="Enter pharmacy address"
+                value="{{ request.POST.pharmacy_address }}"
+              />
+              {% if errors.pharmacy_address %}
+              <div class="text-danger">{{ errors.pharmacy_address }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="profile_picture" class="form-label">Profile Picture</label>
+              <input
+                type="file"
+                id="profile_picture"
+                name="profile_picture"
+                class="form-control"
+                accept="image/*"
+              />
+              {% if errors.profile %}
+              <div class="text-danger">{{ errors.profile }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="form-control"
+                placeholder="Correct Horse Battery Staple"
+                value="{{ request.POST.password }}"
+                required
+              />
+              {% if errors.password %}
+              <div class="text-danger">{{ errors.password }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="confirm_password" class="form-label">Confirm Password</label>
+              <input
+                type="password"
+                id="confirm_password"
+                name="confirm_password"
+                class="form-control"
+                placeholder="Confirm your password"
+                value="{{ request.POST.confirm_password }}"
+                required
+              />
+              {% if errors.confirm_password %}
+              <div class="text-danger">{{ errors.confirm_password }}</div>
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="fa fa-user-plus"></i> Register
+            </button>
+          </form>
+          <div class="text-center mt-3">
+            <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
+          </div>
+          <div class="text-center mt-2">
+            <p><a href="{% url 'index' %}"><i class="fa fa-home"></i> Back to Home</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+
+<script>
+$(document).ready(function() {
+    $('#pharmacy_id').select2({
+        theme: 'bootstrap-5',
+        placeholder: 'Search for a pharmacy...',
+        allowClear: true,
+        minimumInputLength: 0,
+        templateResult: formatPharmacy,
+        templateSelection: formatPharmacySelection,
+        escapeMarkup: function(m) { return m; }
+    });
+
+    function formatPharmacy(pharmacy) {
+        if (!pharmacy.id) return pharmacy.text;
+        
+        const $pharmacy = $(pharmacy.element);
+        const address = $pharmacy.data('address') || 'Address not available';
+        
+        return $(
+            `<div class="pharmacy-option">
+                <img src="{%static 'icon.png'%}" class="pharmacy-logo" height="25px" width="25px"
+                     onerror="this.src='/static/images/pharmacy-placeholder.png'"/>
+                <div class="pharmacy-details">
+                    <span class="pharmacy-name">${pharmacy.text}</span>
+                    <span class="pharmacy-address">
+                        <i class="fas fa-map-marker-alt"></i> 
+                        ${address}
+                    </span>
+                </div>
+            </div>`
+        );
+    }
+
+    function formatPharmacySelection(pharmacy) {
+        if (!pharmacy.id) return pharmacy.text;
+        
+        return $(
+            `<div class="d-flex align-items-center">
+                <img src="/static/images/pharmacy-placeholder.png" class="pharmacy-logo" 
+                     style="width: 24px; height: 24px;"
+                     onerror="this.src='/static/images/pharmacy-placeholder.png'"/>
+                <span class="pharmacy-name">${pharmacy.text}</span>
+            </div>`
+        );
+    }
+
+    function updatePharmacyCount() {
+        const count = $('#pharmacy_id option').length - 1;  
+        $('.pharmacy-count').text(`${count} pharmacies available`);
+    }
+
+    updatePharmacyCount();
+
+    $('input[name="role"]').on('change', function() {
+        if ($('#worker').is(':checked')) {
+            $('#pharmacy_selection').slideDown(300);
+            $('#pharmacy_details').slideUp(300);
+            setTimeout(() => {
+                $('#pharmacy_id').select2('open');
+            }, 300);
+        } else if ($('#owner').is(':checked')) {
+            $('#pharmacy_selection').slideUp(300);
+            $('#pharmacy_details').slideDown(300);
+        }
+    });
+
+    $('#owner').on('change', function() {
+        $('#pharmacy_id').val(null).trigger('change');
+    });
+
+    $('input[name="role"]:checked').trigger('change');
+});
+</script>
+{% endblock %}
+
+{% endblock %}
